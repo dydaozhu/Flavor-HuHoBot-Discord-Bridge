@@ -166,6 +166,11 @@ webui:
 | `binding.force-bind` | 开启强制绑定 |
 | `binding.links` | 强制绑定踢出提示中展示的 Discord 服务器/频道/邀请链接 |
 | `binding.verify-exempt` | 免强制绑定的玩家名 |
+| `review.enabled` | 是否启用聊天违禁词过滤 |
+| `review.filter-words` | 需要过滤的违禁词列表 |
+| `review.replace-words` | 替换字符，默认 `*`，按命中字符数重复 |
+| `commands.<内置指令>` | 修改 Discord 中的内置指令名称 |
+| `commands.<父指令>-<子命令>` | 修改子命令名称，例如 `agent-run`、`whitelist-list` |
 | `agent.mode` | `manual`：危险工具需审批；`auto`：只读，危险工具禁用 |
 | `agent.max-steps` | 单任务最大模型轮次 |
 | `agent.max-context-tokens` | 上下文预算 |
@@ -177,10 +182,69 @@ webui:
 | `motd.default-address` | Discord `/motd` 不填地址时查询的服务器，默认 `mc.hypixel.net` |
 | `webui.bind` / `webui.port` | WebUI 监听地址与端口 |
 
+### 违禁词过滤
+
+```yaml
+review:
+  enabled: true
+  filter-words:
+    - badword1
+    - badword2
+  replace-words: "*"
+```
+
+- 同时过滤游戏 → Discord 与 Discord → 游戏
+- 字面匹配，不区分大小写
+- 命中词按字符数替换，例如 `badword` 会变成 `*******`
+- 拥有 `flavor-huhobot.filter.bypass` 或 `flavor-huhobot.admin` 的玩家可绕过
+- Discord 管理员（MANAGE_SERVER 或管理员角色）可绕过
+
+### Discord 指令名称
+
+`commands` 只用于修改内置指令名称，不支持新增自定义指令：
+
+```yaml
+commands:
+  bind: "bind"
+  status: "status"
+  online: "online"
+```
+
+把 `bind` 的值改为 `verify` 后，Discord 中应使用 `/verify`，但仍然是原来的绑定逻辑。
+
+```yaml
+commands:
+  bind: "verify"
+```
+
+有子命令的指令使用“父指令-子命令”作为键：
+
+```yaml
+commands:
+  agent: "task"
+  agent-run: "execute"
+  agent-stop: "stop"
+  agent-new: "new"
+  whitelist: "wl"
+  whitelist-add: "add"
+  whitelist-remove: "remove"
+  whitelist-list: "show"
+```
+
+例如上面会变成：
+
+```text
+/task execute <task>
+/wl add <player>
+/wl show
+```
+
+修改后执行 `/reload` 或重启服务器生效。
+
 ### 配置版本
 
 ```yaml
-config-version: 8
+config-version: 9
 ```
 
 插件启动或 `/reload` 时会检查配置结构。旧版配置会按当前模板重新排版，并迁移已有值；不会生成 `.bak` 文件。
@@ -188,7 +252,7 @@ config-version: 8
 语言文本使用独立版本：
 
 ```yaml
-language-version: 3
+language-version: 4
 ```
 
 已有翻译会保留，缺失键会自动补齐。
@@ -298,6 +362,8 @@ Discord 用户退出 Discord 服务器时，会自动解除该用户的所有绑
 | `/reload` | 重载所有文件并重连机器人 | 管理员 |
 
 “管理员”指服务器所有者、拥有 `管理服务器` 权限，或拥有 `discord.admin-role-ids` 中角色的成员。
+
+`commands` 中可以修改这些内置指令在 Discord 中显示的名称；修改后执行 `/reload` 或重启服务器生效。
 
 ### 游戏内命令
 
@@ -541,4 +607,4 @@ pom.xml                             Maven 构建
 
 ---
 
-**当前版本：1.0.4**
+**当前版本：1.0.5**

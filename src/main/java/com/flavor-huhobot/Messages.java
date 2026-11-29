@@ -14,7 +14,9 @@ import java.util.Map;
 /** 轻量 i18n：从 messages_<language>.yml 读取，缺失 key 回落到内置中文默认值。 */
 public final class Messages {
 
-    private static final int CURRENT_LANGUAGE_VERSION = 3;
+    private static final int CURRENT_LANGUAGE_VERSION = 4;
+    private static final String OLD_PREFIX = "&8[&bFlavor&3Discord&8] &r";
+    private static final String NEW_PREFIX = "&8[&bFlavor&3HuHoBot&8] &r";
     private static final Map<String, String> DEFAULTS = defaults();
 
     private final FlavorDiscordBridge plugin;
@@ -60,6 +62,14 @@ public final class Messages {
         }
         if (file.isFile()) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+            if (OLD_PREFIX.equals(yaml.getString("prefix"))) {
+                yaml.set("prefix", NEW_PREFIX);
+                try {
+                    yaml.save(file);
+                } catch (Exception error) {
+                    plugin.getLogger().warning("更新语言前缀失败: " + error.getMessage());
+                }
+            }
             int languageVersion = yaml.getInt("language-version", 0);
             if (languageVersion > CURRENT_LANGUAGE_VERSION) {
                 plugin.getLogger().warning("language-version=" + languageVersion
@@ -162,8 +172,8 @@ public final class Messages {
 
     private static Map<String, String> defaults() {
         Map<String, String> map = new HashMap<>();
-        map.put("prefix", "&8[&bFlavor&3Discord&8] &r");
-        map.put("language-version", "3");
+        map.put("prefix", "&8[&bFlavor&3HuHoBot&8] &r");
+        map.put("language-version", "4");
         map.put("no-permission", "&c你没有权限执行此操作");
         map.put("player-only", "&c此命令只能由游戏内玩家执行");
         map.put("unknown-command", "&c未知子命令，使用 &e/flavorhuhobot help &c查看帮助");

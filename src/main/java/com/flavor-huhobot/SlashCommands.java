@@ -19,9 +19,11 @@ import org.bukkit.entity.Player;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /** 所有 Slash 命令。 */
 public final class SlashCommands extends ListenerAdapter {
@@ -35,36 +37,91 @@ public final class SlashCommands extends ListenerAdapter {
     public static List<CommandData> definitions(FlavorDiscordBridge plugin) {
         Messages i18n = plugin.messages();
         List<CommandData> commands = new ArrayList<>();
-        commands.add(Commands.slash("agent", i18n.discord("command.agent.description")).addSubcommands(
-                new SubcommandData("run", i18n.discord("command.agent.run"))
-                        .addOption(OptionType.STRING, "task", i18n.discord("command.agent.task"), true),
-                new SubcommandData("stop", i18n.discord("command.agent.stop")),
-                new SubcommandData("new", i18n.discord("command.agent.new"))
-        ));
-        commands.add(Commands.slash("bind", i18n.discord("command.bind.description"))
-                .addOption(OptionType.STRING, "value", i18n.discord("command.bind.value"), true));
-        commands.add(Commands.slash("unbind", i18n.discord("command.unbind.description"))
-                .addOption(OptionType.STRING, "value", i18n.discord("command.unbind.value"), false));
-        commands.add(Commands.slash("lock", i18n.discord("command.lock.description"))
-                .addOption(OptionType.STRING, "value", i18n.discord("command.lock.value"), false));
-        commands.add(Commands.slash("unlock", i18n.discord("command.unlock.description"))
-                .addOption(OptionType.STRING, "value", i18n.discord("command.unlock.value"), false));
-        commands.add(Commands.slash("status", i18n.discord("command.status.description")));
-        commands.add(Commands.slash("online", i18n.discord("command.online.description")));
-        commands.add(Commands.slash("motd", i18n.discord("command.motd.description"))
-                .addOption(OptionType.STRING, "address", i18n.discord("command.motd.address"), false));
-        commands.add(Commands.slash("whitelist", i18n.discord("command.whitelist.description")).addSubcommands(
-                new SubcommandData("add", i18n.discord("command.whitelist.add"))
-                        .addOption(OptionType.STRING, "player", i18n.discord("command.whitelist.player"), true),
-                new SubcommandData("remove", i18n.discord("command.whitelist.remove"))
-                        .addOption(OptionType.STRING, "player", i18n.discord("command.whitelist.player"), true),
-                new SubcommandData("list", i18n.discord("command.whitelist.list"))
-        ));
-        commands.add(Commands.slash("console", i18n.discord("command.console.description"))
-                .addOption(OptionType.STRING, "command", i18n.discord("command.console.command"), true));
-        commands.add(Commands.slash("help", i18n.discord("command.help.description")));
-        commands.add(Commands.slash("reload", i18n.discord("command.reload.description")));
+        Set<String> used = new HashSet<>();
+
+        String agent = commandName(plugin, "agent", used);
+        if (!agent.isBlank()) {
+            commands.add(Commands.slash(agent, i18n.discord("command.agent.description")).addSubcommands(
+                    new SubcommandData(plugin.config().subcommandName("agent", "run"),
+                            i18n.discord("command.agent.run"))
+                            .addOption(OptionType.STRING, "task", i18n.discord("command.agent.task"), true),
+                    new SubcommandData(plugin.config().subcommandName("agent", "stop"),
+                            i18n.discord("command.agent.stop")),
+                    new SubcommandData(plugin.config().subcommandName("agent", "new"),
+                            i18n.discord("command.agent.new"))
+            ));
+        }
+
+        String bind = commandName(plugin, "bind", used);
+        if (!bind.isBlank()) {
+            commands.add(Commands.slash(bind, i18n.discord("command.bind.description"))
+                    .addOption(OptionType.STRING, "value", i18n.discord("command.bind.value"), true));
+        }
+        String unbind = commandName(plugin, "unbind", used);
+        if (!unbind.isBlank()) {
+            commands.add(Commands.slash(unbind, i18n.discord("command.unbind.description"))
+                    .addOption(OptionType.STRING, "value", i18n.discord("command.unbind.value"), false));
+        }
+        String lock = commandName(plugin, "lock", used);
+        if (!lock.isBlank()) {
+            commands.add(Commands.slash(lock, i18n.discord("command.lock.description"))
+                    .addOption(OptionType.STRING, "value", i18n.discord("command.lock.value"), false));
+        }
+        String unlock = commandName(plugin, "unlock", used);
+        if (!unlock.isBlank()) {
+            commands.add(Commands.slash(unlock, i18n.discord("command.unlock.description"))
+                    .addOption(OptionType.STRING, "value", i18n.discord("command.unlock.value"), false));
+        }
+        String status = commandName(plugin, "status", used);
+        if (!status.isBlank()) {
+            commands.add(Commands.slash(status, i18n.discord("command.status.description")));
+        }
+        String online = commandName(plugin, "online", used);
+        if (!online.isBlank()) {
+            commands.add(Commands.slash(online, i18n.discord("command.online.description")));
+        }
+        String motd = commandName(plugin, "motd", used);
+        if (!motd.isBlank()) {
+            commands.add(Commands.slash(motd, i18n.discord("command.motd.description"))
+                    .addOption(OptionType.STRING, "address", i18n.discord("command.motd.address"), false));
+        }
+        String whitelist = commandName(plugin, "whitelist", used);
+        if (!whitelist.isBlank()) {
+            commands.add(Commands.slash(whitelist, i18n.discord("command.whitelist.description")).addSubcommands(
+                    new SubcommandData(plugin.config().subcommandName("whitelist", "add"),
+                            i18n.discord("command.whitelist.add"))
+                            .addOption(OptionType.STRING, "player", i18n.discord("command.whitelist.player"), true),
+                    new SubcommandData(plugin.config().subcommandName("whitelist", "remove"),
+                            i18n.discord("command.whitelist.remove"))
+                            .addOption(OptionType.STRING, "player", i18n.discord("command.whitelist.player"), true),
+                    new SubcommandData(plugin.config().subcommandName("whitelist", "list"),
+                            i18n.discord("command.whitelist.list"))
+            ));
+        }
+        String console = commandName(plugin, "console", used);
+        if (!console.isBlank()) {
+            commands.add(Commands.slash(console, i18n.discord("command.console.description"))
+                    .addOption(OptionType.STRING, "command", i18n.discord("command.console.command"), true));
+        }
+        String help = commandName(plugin, "help", used);
+        if (!help.isBlank()) {
+            commands.add(Commands.slash(help, i18n.discord("command.help.description")));
+        }
+        String reload = commandName(plugin, "reload", used);
+        if (!reload.isBlank()) {
+            commands.add(Commands.slash(reload, i18n.discord("command.reload.description")));
+        }
         return commands;
+    }
+
+    private static String commandName(FlavorDiscordBridge plugin, String id, Set<String> used) {
+        String name = plugin.config().commandName(id);
+        if (used.add(name)) {
+            return name;
+        }
+        plugin.getLogger().warning("commands." + id + " 与其它 Discord 指令重名: " + name);
+        String fallback = id;
+        return used.add(fallback) ? fallback : "";
     }
 
     @Override
@@ -79,7 +136,8 @@ public final class SlashCommands extends ListenerAdapter {
             return;
         }
 
-        switch (event.getName()) {
+        String commandId = plugin.config().commandId(event.getName());
+        switch (commandId == null ? "" : commandId) {
             case "agent" -> handleAgent(event);
             case "bind" -> handleBind(event);
             case "unbind" -> handleUnbind(event);
@@ -102,7 +160,7 @@ public final class SlashCommands extends ListenerAdapter {
         if (!requireAdmin(event)) {
             return;
         }
-        String sub = event.getSubcommandName();
+        String sub = plugin.config().subcommandId("agent", event.getSubcommandName());
         if (sub == null) {
             event.reply(plugin.messages().discord("unknown-command")).setEphemeral(true).queue();
             return;
@@ -449,7 +507,7 @@ public final class SlashCommands extends ListenerAdapter {
         if (!requireAdmin(event)) {
             return;
         }
-        String sub = event.getSubcommandName();
+        String sub = plugin.config().subcommandId("whitelist", event.getSubcommandName());
         if (sub == null) {
             event.reply(plugin.messages().discord("unknown-command")).setEphemeral(true).queue();
             return;
@@ -534,34 +592,64 @@ public final class SlashCommands extends ListenerAdapter {
         event.deferReply(true).queue();
         String finalCommand = command;
         Bukkit.getScheduler().runTask(plugin, () -> {
-            boolean ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand);
+            CommandOutput.Result result = CommandOutput.runResult(finalCommand);
             plugin.audit().record(event.getUser().getId(), event.getUser().getName(),
-                    "console", finalCommand, String.valueOf(ok), "");
-            event.getHook().sendMessage(plugin.messages().discord("console-executed", Map.of("command", finalCommand))
-                            + (ok ? "" : "（返回 false）"))
-                    .setEphemeral(true).queue();
+                    "console", finalCommand, String.valueOf(result.success()), "");
+            StringBuilder message = new StringBuilder(plugin.messages().discord("console-executed",
+                    Map.of("command", finalCommand)));
+            if (!result.success()) {
+                message.append("（返回 false）");
+            }
+            event.getHook().sendMessage(message.toString()).setEphemeral(true).queue();
+            if (!result.output().isBlank()) {
+                event.getHook().sendMessage("```\n"
+                                + Text.truncate(result.output().replace("```", "'''"), 1800)
+                                + "\n```")
+                        .setEphemeral(true).queue();
+            }
         });
     }
 
     // ------------------------------------------------------------------ help / flavor
 
     private void handleHelp(SlashCommandInteractionEvent event) {
+        String agent = plugin.config().commandName("agent");
+        String bind = plugin.config().commandName("bind");
+        String unbind = plugin.config().commandName("unbind");
+        String lock = plugin.config().commandName("lock");
+        String unlock = plugin.config().commandName("unlock");
+        String status = plugin.config().commandName("status");
+        String online = plugin.config().commandName("online");
+        String motd = plugin.config().commandName("motd");
+        String whitelist = plugin.config().commandName("whitelist");
+        String console = plugin.config().commandName("console");
+        String reload = plugin.config().commandName("reload");
+        String help = plugin.config().commandName("help");
+        String agentRun = plugin.config().subcommandName("agent", "run");
+        String agentNew = plugin.config().subcommandName("agent", "new");
+        String agentStop = plugin.config().subcommandName("agent", "stop");
+        String whitelistActions = plugin.config().subcommandName("whitelist", "add") + "|"
+                + plugin.config().subcommandName("whitelist", "remove") + "|"
+                + plugin.config().subcommandName("whitelist", "list");
         MessageEmbed embed = DiscordUtil.base(plugin.messages().discord("help-title"))
                 .setDescription("""
-                        `/agent run <task>` - 让 AI 执行服务器管理任务（管理员）
-                        `/agent new` - 清除当前 AI 上下文
-                        `/agent stop` - 停止当前任务
-                        `/bind <游戏ID或验证码>` - 未开强制绑定填游戏ID；开启后填5位验证码
-                        `/unbind [游戏ID]` - 解除指定账号绑定
-                        `/lock [游戏ID]` - 锁定账号，禁止进入服务器
-                        `/unlock [游戏ID]` - 解锁账号
-                        `/status` - 服务器与机器人状态
-                        `/online` - 在线玩家
-                        `/motd [地址]` - 查询 Minecraft 服务器的 MOTD
-                        `/whitelist add|remove|list` - 白名单管理（管理员）
-                        `/console <command>` - 执行控制台命令（管理员）
-                        `/reload` - 重载所有文件并重连机器人（管理员）
-                        """)
+                        `/%s %s <task>` - 让 AI 执行服务器管理任务（管理员）
+                        `/%s %s` - 清除当前 AI 上下文
+                        `/%s %s` - 停止当前任务
+                        `/%s <游戏ID或验证码>` - 未开强制绑定填游戏ID；开启后填5位验证码
+                        `/%s [游戏ID]` - 解除指定账号绑定
+                        `/%s [游戏ID]` - 锁定账号，禁止进入服务器
+                        `/%s [游戏ID]` - 解锁账号
+                        `/%s` - 服务器与机器人状态
+                        `/%s` - 在线玩家
+                        `/%s [地址]` - 查询 Minecraft 服务器的 MOTD
+                        `/%s %s` - 白名单管理（管理员）
+                        `/%s <command>` - 执行控制台命令（管理员）
+                        `/%s` - 重载所有文件并重连机器人（管理员）
+                        `/%s` - 查看帮助
+                        """.formatted(agent, agentRun, agent, agentNew, agent, agentStop,
+                        bind, unbind, lock, unlock, status, online, motd, whitelist,
+                        whitelistActions, console, reload, help))
                 .setFooter("Flavor-HuHoBot-Discord-Bridge v" + plugin.getDescription().getVersion())
                 .build();
         event.replyEmbeds(embed).setEphemeral(true).queue();

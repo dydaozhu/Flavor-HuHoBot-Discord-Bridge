@@ -4,6 +4,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** 配置访问层，所有路径都集中在这里，避免业务代码到处写字符串。 */
 public final class ConfigManager {
@@ -27,6 +28,75 @@ public final class ConfigManager {
 
     public String language() {
         return config.getString("language", "zh_CN");
+    }
+
+    // ------------------------------------------------------------------ Commands
+
+    public static final List<String> DISCORD_COMMANDS = List.of(
+            "agent", "bind", "unbind", "lock", "unlock", "status",
+            "online", "motd", "whitelist", "console", "help", "reload"
+    );
+
+    private static final Map<String, List<String>> SUBCOMMANDS = Map.of(
+            "agent", List.of("run", "stop", "new"),
+            "whitelist", List.of("add", "remove", "list")
+    );
+
+    public String commandName(String id) {
+        return normalizeName(config.getString("commands." + id, id), id);
+    }
+
+    public String subcommandName(String parent, String sub) {
+        return normalizeName(config.getString("commands." + parent + "-" + sub, sub), sub);
+    }
+
+    public String commandId(String name) {
+        if (name == null) {
+            return null;
+        }
+        for (String id : DISCORD_COMMANDS) {
+            if (commandName(id).equalsIgnoreCase(name)) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    public String subcommandId(String parent, String name) {
+        if (name == null) {
+            return null;
+        }
+        for (String sub : SUBCOMMANDS.getOrDefault(parent, List.of())) {
+            if (subcommandName(parent, sub).equalsIgnoreCase(name)) {
+                return sub;
+            }
+        }
+        return null;
+    }
+
+    private static String normalizeName(String raw, String fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        String name = raw.trim().toLowerCase(Locale.ROOT);
+        while (name.startsWith("/")) {
+            name = name.substring(1);
+        }
+        return name.matches("[a-z0-9_-]{1,32}") ? name : fallback;
+    }
+
+    // ------------------------------------------------------------------ Review
+
+    public boolean reviewEnabled() {
+        return config.getBoolean("review.enabled", true);
+    }
+
+    public List<String> reviewFilterWords() {
+        return config.getStringList("review.filter-words");
+    }
+
+    public String reviewReplaceWords() {
+        return config.getString("review.replace-words", "*");
     }
 
     // ------------------------------------------------------------------ Server

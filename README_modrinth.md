@@ -19,6 +19,8 @@ Flavor-HuHoBot brings chat, account linking, whitelist management, server status
 
 - **One plugin for bridging and management** — no separate chat-sync or whitelist plugin required
 - **Discord-native status cards** — `/motd`, `/online`, and `/whitelist list` return clean image cards rendered from HTML
+- **Chat moderation** — both directions use the same literal, case-insensitive banned-word filter
+- **Rename built-in commands** — change the `commands` map to expose `/verify` instead of `/bind`
 - **An AI Agent that can actually operate the server** — inspect logs, run commands, manage the whitelist, and moderate Discord members
 - **Approval for dangerous actions** — sensitive AI operations require an administrator to click Approve
 - **Local WebUI** — edit common settings and review audits without exposing it to the internet
@@ -161,7 +163,7 @@ Aliases: `/fh`, `/discord`
 The config is organised around the things you actually manage:
 
 ```yaml
-config-version: 8
+config-version: 9
 
 discord:
   token: ""
@@ -185,7 +187,7 @@ The legacy `links.json` file is migrated to `binds.json` automatically.
 Language files have their own version:
 
 ```yaml
-language-version: 3
+language-version: 4
 ```
 
 Existing translations are preserved and missing keys are added automatically.
@@ -222,6 +224,8 @@ Flavor-HuHoBot 把双向聊天、账号绑定、白名单、服务器状态卡�
 
 - **一个插件完成桥接与管理**：不需要再装额外的聊天同步或白名单插件
 - **Discord 内的状态卡片**：`/motd`、`/online`、`/whitelist list` 直接返回 HTML 渲染的图片卡片
+- **聊天审核**：游戏与 Discord 两个方向共用同一套字面、大小写不敏感的违禁词过滤
+- **重命名内置指令**：修改 `commands` 映射即可把 `/bind` 换成 `/verify`
 - **AI 真正能操作服务器**：不只是聊天，还能查日志、执行命令、管理白名单和 Discord 成员
 - **危险操作有审批**：AI 执行敏感操作前必须由管理员点击批准
 - **本地 WebUI**：不暴露公网也能改配置、看审计
@@ -364,7 +368,7 @@ http://127.0.0.1:8080
 配置按实际管理对象组织：
 
 ```yaml
-config-version: 8
+config-version: 9
 
 discord:
   token: ""
@@ -388,7 +392,7 @@ bind:
 语言文件有独立版本：
 
 ```yaml
-language-version: 3
+language-version: 4
 ```
 
 插件会保留已有翻译，并自动补齐缺失的语言键。
@@ -415,4 +419,4 @@ language-version: 3
 
 ---
 
-**Current version / 当前版本：1.0.4**
+**Current version / 当前版本：1.0.5**

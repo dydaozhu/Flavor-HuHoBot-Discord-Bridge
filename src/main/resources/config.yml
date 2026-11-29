@@ -4,8 +4,8 @@
 #  Minecraft: Paper 1.21+   Java: 21
 # ============================================================
 
-config-version: 8
-language: zh_CN
+config-version: 9
+language: en_US
 
 # ------------------------------------------------------------
 # 服务器信息
@@ -66,6 +66,19 @@ bridge:
   link-required: false
 
 # ------------------------------------------------------------
+# 聊天审核
+# ------------------------------------------------------------
+review:
+  # 总开关
+  enabled: true
+  # 转发消息时需要屏蔽的违禁词
+  filter-words:
+    - badword1
+    - badword2
+  # 违禁词替换后显示的文字
+  replace-words: "*"
+
+# ------------------------------------------------------------
 # 账号绑定
 # ------------------------------------------------------------
 bind:
@@ -97,9 +110,35 @@ binding:
   verify-exempt: []
 
 # ------------------------------------------------------------
+# Discord 指令
+# ------------------------------------------------------------
+# 左侧为内置指令标识，右侧为 Discord 中实际使用的指令名
+# 子命令使用“父指令-子命令”作为键，例如 agent-run 对应 /agent run
+commands:
+  agent: "agent"
+  agent-run: "run"
+  agent-stop: "stop"
+  agent-new: "new"
+  bind: "bind"
+  unbind: "unbind"
+  lock: "lock"
+  unlock: "unlock"
+  status: "status"
+  online: "online"
+  motd: "motd"
+  whitelist: "whitelist"
+  whitelist-add: "add"
+  whitelist-remove: "remove"
+  whitelist-list: "list"
+  console: "console"
+  help: "help"
+  reload: "reload"
+
+# ------------------------------------------------------------
 # AI Agent
 # ------------------------------------------------------------
 agent:
+  # 总开关
   enabled: false
   # OpenAI 兼容接口地址，需包含版本段（如 https://api.openai.com/v1）
   base-url: "https://api.openai.com/v1"

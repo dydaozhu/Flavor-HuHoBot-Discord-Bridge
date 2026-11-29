@@ -1,6 +1,7 @@
 package com.flavor.huhobot;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.kyori.adventure.text.Component;
@@ -61,6 +62,10 @@ public final class ChatBridge {
         if (content.isEmpty() && attachments.length() == 0) {
             return;
         }
+        if (plugin.config().reviewEnabled() && !canBypassReview(event.getMember())) {
+            content = ReviewFilter.filter(content, plugin.config().reviewFilterWords(),
+                    plugin.config().reviewReplaceWords());
+        }
 
         LinkStore.Link link = plugin.links().byDiscord(event.getAuthor().getId());
         if (plugin.config().linkRequiredForChat() && link == null) {
@@ -92,6 +97,15 @@ public final class ChatBridge {
         });
     }
 
+    private boolean canBypassReview(Player player) {
+        return player != null && (player.hasPermission("flavor-huhobot.filter.bypass")
+                || player.hasPermission("flavor-huhobot.admin"));
+    }
+
+    private boolean canBypassReview(Member member) {
+        return member != null && plugin.discordBot().isAdmin(member);
+    }
+
     // ------------------------------------------------------------------ MC -> Discord
 
     public void onMcChat(AsyncChatEvent event) {
@@ -118,6 +132,10 @@ public final class ChatBridge {
             if (message.isEmpty()) {
                 return;
             }
+        }
+        if (plugin.config().reviewEnabled() && !canBypassReview(event.getPlayer())) {
+            message = ReviewFilter.filter(message, plugin.config().reviewFilterWords(),
+                    plugin.config().reviewReplaceWords());
         }
         String playerName = event.getPlayer().getName();
         String formatted = plugin.config().fromGame()

@@ -1,5 +1,5 @@
-language-version: 3
-prefix: "&8[&bFlavor&3Discord&8] &r"
+language-version: 4
+prefix: "&8[&bFlavor&3HuHoBot&8] &r"
 no-permission: "&c你没有权限执行此操作"
 player-only: "&c此命令只能由游戏内玩家执行"
 unknown-command: "&c未知子命令，使用 &e/flavorhuhobot help &c查看帮助"

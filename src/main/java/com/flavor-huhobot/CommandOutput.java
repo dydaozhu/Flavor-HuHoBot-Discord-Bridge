@@ -16,23 +16,30 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** 把命令输出收集成文本，用于 Discord 的 /whitelist list。 */
+/** 把命令输出收集成文本，用于 Discord 的 /whitelist list 和 /console。 */
 final class CommandOutput {
+
+    record Result(boolean success, String output) {
+    }
 
     private CommandOutput() {
     }
 
     static String run(String rawCommand) {
+        return runResult(rawCommand).output();
+    }
+
+    static Result runResult(String rawCommand) {
         String command = rawCommand == null ? "" : rawCommand.trim();
         while (command.startsWith("/")) {
             command = command.substring(1).trim();
         }
         if (command.isEmpty()) {
-            return "";
+            return new Result(false, "");
         }
         CapturingSender sender = new CapturingSender();
-        org.bukkit.Bukkit.dispatchCommand(sender, command);
-        return String.join("\n", sender.lines).trim();
+        boolean success = org.bukkit.Bukkit.dispatchCommand(sender, command);
+        return new Result(success, String.join("\n", sender.lines).trim());
     }
 
     private static final class CapturingSender implements CommandSender {

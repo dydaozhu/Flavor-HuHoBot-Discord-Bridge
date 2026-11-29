@@ -37,18 +37,21 @@ class ConfigUpgraderTest {
         old.set("agent.enabled", true);
         old.set("agent.model", "test-model");
         old.set("motd.default-address", "mc.example.com");
+        old.set("review.enabled", false);
+        old.set("commands.bind", "verify");
+        old.set("commands.agent-run", "execute");
 
         String rewritten;
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertTrue(stream != null);
-            rewritten = ConfigUpgrader.buildV8Config(stream, old);
+            rewritten = ConfigUpgrader.buildV9Config(stream, old);
         }
 
         YamlConfiguration result = new YamlConfiguration();
         result.options().parseComments(true);
         result.load(new StringReader(rewritten));
 
-        assertEquals(8, result.getInt("config-version"));
+        assertEquals(9, result.getInt("config-version"));
         assertEquals("My Server", result.getString("server.name"));
         assertEquals("guild-1", result.getString("discord.server-id"));
         assertEquals("channel-game", result.getString("bridge.channels.game-to-discord"));
@@ -63,7 +66,11 @@ class ConfigUpgraderTest {
         assertFalse(result.contains("discord.guild-id"));
         assertFalse(result.contains("link.whitelist-on-link"));
         assertTrue(rewritten.contains("# 服务器信息"));
+        assertTrue(rewritten.contains("\n\n# ------------------------------------------------------------\n# Discord 指令"));
         assertTrue(rewritten.indexOf("\n  token:") < rewritten.indexOf("\n  server-id:"));
+        assertFalse(result.getBoolean("review.enabled"));
+        assertEquals("verify", result.getString("commands.bind"));
+        assertEquals("execute", result.getString("commands.agent-run"));
     }
 
     @Test
@@ -76,7 +83,7 @@ class ConfigUpgraderTest {
         String rewritten;
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertTrue(stream != null);
-            rewritten = ConfigUpgrader.buildV8Config(stream, old);
+            rewritten = ConfigUpgrader.buildV9Config(stream, old);
         }
 
         int token = rewritten.indexOf("\n  token:");
@@ -90,7 +97,7 @@ class ConfigUpgraderTest {
     void movesTokenBackBeforeServerId() {
         String broken = """
                 discord:
-                  # 创建应用后获取
+                  # comment
                   server-id: "123"
                   admin-role-ids: []
                   intents:
