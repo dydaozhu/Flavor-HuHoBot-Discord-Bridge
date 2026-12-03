@@ -111,6 +111,10 @@ public final class SlashCommands extends ListenerAdapter {
         if (!reload.isBlank()) {
             commands.add(Commands.slash(reload, i18n.discord("command.reload.description")));
         }
+        String version = commandName(plugin, "version", used);
+        if (!version.isBlank()) {
+            commands.add(Commands.slash(version, i18n.discord("command.version.description")));
+        }
         return commands;
     }
 
@@ -150,6 +154,7 @@ public final class SlashCommands extends ListenerAdapter {
             case "console" -> handleConsole(event);
             case "help" -> handleHelp(event);
             case "reload" -> handleReload(event);
+            case "version" -> handleVersion(event);
             default -> event.reply(plugin.messages().discord("unknown-command")).setEphemeral(true).queue();
         }
     }
@@ -625,6 +630,7 @@ public final class SlashCommands extends ListenerAdapter {
         String console = plugin.config().commandName("console");
         String reload = plugin.config().commandName("reload");
         String help = plugin.config().commandName("help");
+        String version = plugin.config().commandName("version");
         String agentRun = plugin.config().subcommandName("agent", "run");
         String agentNew = plugin.config().subcommandName("agent", "new");
         String agentStop = plugin.config().subcommandName("agent", "stop");
@@ -647,9 +653,10 @@ public final class SlashCommands extends ListenerAdapter {
                         `/%s <command>` - 执行控制台命令（管理员）
                         `/%s` - 重载所有文件并重连机器人（管理员）
                         `/%s` - 查看帮助
+                        `/%s` - 查看插件版本与链接
                         """.formatted(agent, agentRun, agent, agentNew, agent, agentStop,
                         bind, unbind, lock, unlock, status, online, motd, whitelist,
-                        whitelistActions, console, reload, help))
+                        whitelistActions, console, reload, help, version))
                 .setFooter("Flavor-HuHoBot-Discord-Bridge v" + plugin.getDescription().getVersion())
                 .build();
         event.replyEmbeds(embed).setEphemeral(true).queue();
@@ -661,6 +668,30 @@ public final class SlashCommands extends ListenerAdapter {
         }
         event.reply(plugin.messages().discord("reloaded")).setEphemeral(true).queue();
         Bukkit.getScheduler().runTask(plugin, plugin::reloadAll);
+    }
+
+    private void handleVersion(SlashCommandInteractionEvent event) {
+        event.deferReply().queue();
+        String current = plugin.getDescription().getVersion();
+        if (!plugin.config().checkUpdate()) {
+            sendVersion(event, current, plugin.messages().get("version-latest-disabled"));
+            return;
+        }
+        plugin.updateChecker().fetchLatestAsync().thenAccept(latest ->
+                sendVersion(event, current, latest
+                        .map(value -> plugin.messages().get("version-latest", Map.of("version", value)))
+                        .orElseGet(() -> plugin.messages().get("version-latest-unknown"))));
+    }
+
+    private void sendVersion(SlashCommandInteractionEvent event, String current, String latestLine) {
+        String text = String.join("\n",
+                plugin.messages().get("version-current", Map.of("version", current)),
+                latestLine,
+                plugin.messages().get("version-website"),
+                plugin.messages().get("version-github"),
+                plugin.messages().get("version-modrinth"),
+                plugin.messages().get("version-developer"));
+        event.getHook().sendMessage(text).queue();
     }
 
     // ------------------------------------------------------------------ helpers

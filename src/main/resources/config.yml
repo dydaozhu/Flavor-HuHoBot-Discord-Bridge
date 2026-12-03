@@ -4,8 +4,11 @@
 #  Minecraft: Paper 1.21+   Java: 21
 # ============================================================
 
-config-version: 9
+config-version: 10
+# 可选：zh_CN / en_US / ja_JP / ru_RU
 language: en_US
+# 启动时检查 Modrinth 最新版本
+check-update: true
 
 # ------------------------------------------------------------
 # 服务器信息
@@ -133,6 +136,7 @@ commands:
   console: "console"
   help: "help"
   reload: "reload"
+  version: "version"
 
 # ------------------------------------------------------------
 # AI Agent

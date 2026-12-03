@@ -28,6 +28,7 @@ public final class FlavorDiscordBridge extends JavaPlugin {
     private AvatarService avatarService;
     private DiscordImageService imageService;
     private OnlineHistory onlineHistory;
+    private UpdateChecker updateChecker;
 
     @Override
     public void onEnable() {
@@ -60,6 +61,7 @@ public final class FlavorDiscordBridge extends JavaPlugin {
         imageService = new DiscordImageService(this);
         onlineHistory = new OnlineHistory(new File(getDataFolder(), "online-history.json"));
         onlineHistory.load();
+        updateChecker = new UpdateChecker(this);
 
         if (getCommand("flavorhuhobot") != null) {
             DiscordCommand executor = new DiscordCommand(this);
@@ -94,6 +96,7 @@ public final class FlavorDiscordBridge extends JavaPlugin {
         }
 
         getLogger().info("Flavor-HuHoBot-Discord-Bridge 已加载（Java 21 / Paper 1.21+）");
+        updateChecker.checkOnStartup();
     }
 
     @Override
@@ -208,6 +211,10 @@ public final class FlavorDiscordBridge extends JavaPlugin {
 
     public MotdClient motdClient() {
         return motdClient;
+    }
+
+    public UpdateChecker updateChecker() {
+        return updateChecker;
     }
 
     public HtmlImageRenderer imageRenderer() {

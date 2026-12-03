@@ -1,5 +1,14 @@
-language-version: 4
+language-version: 5
 prefix: "&8[&bFlavor&3HuHoBot&8] &r"
+version-current: "This server is running Flavor-HuHoBot-Discord-Bridge {version}"
+version-latest: "Latest version: {version}"
+version-latest-disabled: "Latest version: update check disabled"
+version-latest-unknown: "Latest version: check failed"
+version-website: "Website: https://huhobot.mcfwq.top"
+version-github: "GitHub: https://github.com/dydaozhu/Flavor-HuHoBot-Discord-Bridge"
+version-modrinth: "Modrinth: https://modrinth.com/plugin/flavor-huhobot-discord-bridge"
+version-developer: "Developer: dydaozhu"
+update-available: "New version available: {latest} (current {current})"
 no-permission: "&cYou do not have permission to do that"
 player-only: "&cThis command can only be used by a player in game"
 unknown-command: "&cUnknown subcommand. Use &e/flavorhuhobot help&c"
@@ -146,3 +155,5 @@ command:
     description: "View help"
   reload:
     description: "Reload all files and reconnect the bot (admin)"
+  version:
+    description: "Show plugin version and links"

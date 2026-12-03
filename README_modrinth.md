@@ -24,7 +24,7 @@ Flavor-HuHoBot brings chat, account linking, whitelist management, server status
 - **An AI Agent that can actually operate the server** — inspect logs, run commands, manage the whitelist, and moderate Discord members
 - **Approval for dangerous actions** — sensitive AI operations require an administrator to click Approve
 - **Local WebUI** — edit common settings and review audits without exposing it to the internet
-- **Chinese and English UI** — language files cover both in-game messages and Discord command descriptions
+- **Chinese, English, Japanese and Russian UI** — language files cover both in-game messages and Discord command descriptions
 - **Simple deployment** — Paper 1.21+ and Java 21; drop the jar into `plugins/`
 
 ### Features
@@ -163,7 +163,8 @@ Aliases: `/fh`, `/discord`
 The config is organised around the things you actually manage:
 
 ```yaml
-config-version: 9
+config-version: 10
+check-update: true
 
 discord:
   token: ""
@@ -187,7 +188,7 @@ The legacy `links.json` file is migrated to `binds.json` automatically.
 Language files have their own version:
 
 ```yaml
-language-version: 4
+language-version: 5
 ```
 
 Existing translations are preserved and missing keys are added automatically.
@@ -229,7 +230,7 @@ Flavor-HuHoBot 把双向聊天、账号绑定、白名单、服务器状态卡�
 - **AI 真正能操作服务器**：不只是聊天，还能查日志、执行命令、管理白名单和 Discord 成员
 - **危险操作有审批**：AI 执行敏感操作前必须由管理员点击批准
 - **本地 WebUI**：不暴露公网也能改配置、看审计
-- **中英双语界面**：语言文件同时包含游戏提示与 Discord 命令描述
+- **中英日俄界面**：语言文件同时包含游戏提示与 Discord 命令描述
 - **部署简单**：Paper 1.21+、Java 21，丢进 `plugins/` 即可
 
 ### 功能
@@ -368,7 +369,8 @@ http://127.0.0.1:8080
 配置按实际管理对象组织：
 
 ```yaml
-config-version: 9
+config-version: 10
+check-update: true
 
 discord:
   token: ""
@@ -392,7 +394,7 @@ bind:
 语言文件有独立版本：
 
 ```yaml
-language-version: 4
+language-version: 5
 ```
 
 插件会保留已有翻译，并自动补齐缺失的语言键。
@@ -419,4 +421,4 @@ language-version: 4
 
 ---
 
-**Current version / 当前版本：1.0.5**
+**Current version / 当前版本：1.0.6**

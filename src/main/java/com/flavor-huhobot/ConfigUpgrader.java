@@ -22,7 +22,7 @@ import java.util.List;
 final class ConfigUpgrader {
 
     /** 当前配置文件结构版本，与 config.yml 的 config-version 对应。 */
-    private static final int CURRENT_CONFIG_VERSION = 9;
+    private static final int CURRENT_CONFIG_VERSION = 10;
 
     private ConfigUpgrader() {
     }
@@ -52,13 +52,13 @@ final class ConfigUpgrader {
         }
 
         // v8 是完整重排版本：以 jar 内新模板为骨架，迁移旧配置值。
-        if (from < 9) {
-            migrateToV9(plugin, file, config);
+        if (from < 10) {
+            migrateToV10(plugin, file, config);
             return;
         }
         if (from == CURRENT_CONFIG_VERSION) {
-            if (needsV9Refresh(config)) {
-                migrateToV9(plugin, file, config);
+            if (needsV10Refresh(config)) {
+                migrateToV10(plugin, file, config);
             }
             return;
         }
@@ -165,28 +165,29 @@ final class ConfigUpgrader {
     }
 
     /**
-     * v8 -> v9：按新模板完整重排配置，并迁移旧配置中的值。
+     * v9 -> v10：按新模板完整重排配置，并迁移旧配置中的值。
      */
-    private static void migrateToV9(FlavorDiscordBridge plugin, File file, FileConfiguration source) {
+    private static void migrateToV10(FlavorDiscordBridge plugin, File file, FileConfiguration source) {
         try (InputStream stream = plugin.getResource("config.yml")) {
             if (stream == null) {
                 plugin.getLogger().warning("jar 内缺少 config.yml，无法重排配置。");
                 return;
             }
-            Files.writeString(file.toPath(), buildV9Config(stream, source), StandardCharsets.UTF_8);
+            Files.writeString(file.toPath(), buildV10Config(stream, source), StandardCharsets.UTF_8);
             plugin.reloadConfig();
-            plugin.getLogger().info("配置文件已重排为 v9 格式，原有配置值已迁移。");
+            plugin.getLogger().info("配置文件已重排为 v10 格式，原有配置值已迁移。");
         } catch (Exception error) {
-            plugin.getLogger().warning("重排 v9 配置失败: " + error.getMessage());
+            plugin.getLogger().warning("重排 v10 配置失败: " + error.getMessage());
         }
     }
 
-    static String buildV9Config(InputStream stream, FileConfiguration source) throws Exception {
+    static String buildV10Config(InputStream stream, FileConfiguration source) throws Exception {
         YamlConfiguration target = new YamlConfiguration();
         target.options().parseComments(true);
         target.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
 
         copy(source, target, "language");
+        copy(source, target, "check-update");
         copy(source, target, "server.name");
         copy(source, target, "server.host");
 
@@ -276,6 +277,7 @@ final class ConfigUpgrader {
             copy(source, target, "commands." + id);
         }
         copy(source, target, "commands.agent-run");
+        copy(source, target, "commands.version");
         copy(source, target, "commands.agent-stop");
         copy(source, target, "commands.agent-new");
         copy(source, target, "commands.whitelist-add");
@@ -283,11 +285,13 @@ final class ConfigUpgrader {
         copy(source, target, "commands.whitelist-list");
     }
 
-    private static boolean needsV9Refresh(FileConfiguration config) {
+    private static boolean needsV10Refresh(FileConfiguration config) {
         return !config.contains("bridge.message.game-enabled")
                 || !config.contains("review.enabled")
                 || !config.contains("commands")
                 || !config.contains("commands.agent-run")
+                || !config.contains("commands.version")
+                || !config.contains("check-update")
                 || !config.contains("commands.whitelist-add")
                 || !config.contains("bridge.message.discord-enabled")
                 || !config.contains("bridge.message.join-enabled")

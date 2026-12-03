@@ -30,11 +30,15 @@ public final class ConfigManager {
         return config.getString("language", "zh_CN");
     }
 
+    public boolean checkUpdate() {
+        return config.getBoolean("check-update", true);
+    }
+
     // ------------------------------------------------------------------ Commands
 
     public static final List<String> DISCORD_COMMANDS = List.of(
             "agent", "bind", "unbind", "lock", "unlock", "status",
-            "online", "motd", "whitelist", "console", "help", "reload"
+            "online", "motd", "whitelist", "console", "help", "reload", "version"
     );
 
     private static final Map<String, List<String>> SUBCOMMANDS = Map.of(

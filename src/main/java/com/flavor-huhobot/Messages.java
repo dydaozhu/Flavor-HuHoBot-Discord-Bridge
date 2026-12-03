@@ -14,9 +14,11 @@ import java.util.Map;
 /** 轻量 i18n：从 messages_<language>.yml 读取，缺失 key 回落到内置中文默认值。 */
 public final class Messages {
 
-    private static final int CURRENT_LANGUAGE_VERSION = 4;
+    private static final int CURRENT_LANGUAGE_VERSION = 5;
     private static final String OLD_PREFIX = "&8[&bFlavor&3Discord&8] &r";
     private static final String NEW_PREFIX = "&8[&bFlavor&3HuHoBot&8] &r";
+    private static final java.util.List<String> SUPPORTED_LANGUAGES =
+            java.util.List.of("zh_CN", "en_US", "ja_JP", "ru_RU");
     private static final Map<String, String> DEFAULTS = defaults();
 
     private final FlavorDiscordBridge plugin;
@@ -34,6 +36,20 @@ public final class Messages {
         File langDirectory = new File(plugin.getDataFolder(), "lang");
         if (!langDirectory.isDirectory()) {
             langDirectory.mkdirs();
+        }
+        // 首次启动时放入全部语言文件，配置文件只决定当前加载哪一种。
+        for (String locale : SUPPORTED_LANGUAGES) {
+            File target = new File(langDirectory, locale + ".yml");
+            if (!target.isFile()) {
+                try {
+                    plugin.saveResource("lang/" + locale + ".yml", false);
+                } catch (IllegalArgumentException ignored) {
+                    // 资源缺失时跳过，加载阶段会回退到内置默认值
+                }
+            }
+        }
+        for (String locale : SUPPORTED_LANGUAGES) {
+            normalizeLanguageFile(new File(langDirectory, locale + ".yml"));
         }
         // 先用 jar 内语言文件补齐新增的键（例如 Discord 命令描述）
         YamlConfiguration resource = null;
@@ -98,6 +114,63 @@ public final class Messages {
                 }
             }
         }
+    }
+
+    private static void normalizeLanguageFile(File file) {
+        if (!file.isFile()) {
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        boolean changed = false;
+        for (String key : yaml.getKeys(true)) {
+            String value = yaml.getString(key);
+            if (value == null) {
+                continue;
+            }
+            String normalized = normalizePunctuation(value);
+            if (!normalized.equals(value)) {
+                yaml.set(key, normalized);
+                changed = true;
+            }
+        }
+        if (changed) {
+            try {
+                yaml.save(file);
+            } catch (Exception ignored) {
+                // 下一次启动会再次尝试
+            }
+        }
+    }
+
+    private static String normalizePunctuation(String value) {
+        String result = value
+                .replace("，", ", ")
+                .replace("、", ", ")
+                .replace("：", ": ")
+                .replace("；", "; ")
+                .replace("。", ".")
+                .replace("！", "! ")
+                .replace("？", "? ")
+                .replace("（", " (")
+                .replace("）", ")")
+                .replace("【", " [")
+                .replace("】", "]")
+                .replace("“", "\"")
+                .replace("”", "\"")
+                .replace("‘", "'")
+                .replace("’", "'")
+                .replace("「", "\"")
+                .replace("」", "\"")
+                .replace("『", "'")
+                .replace("』", "'")
+                .replace("〜", "-");
+        while (result.contains(",  ")) {
+            result = result.replace(",  ", ", ");
+        }
+        while (result.contains(":  ")) {
+            result = result.replace(":  ", ": ");
+        }
+        return result.replaceAll("(?<=[\\u3040-\\u30ff\\u4e00-\\u9fff])\\.(?=[^\\s\"\\\\])", ". ");
     }
 
     /** 去掉语言文件句尾多余的标点，兼容末尾颜色代码。 */
@@ -173,7 +246,7 @@ public final class Messages {
     private static Map<String, String> defaults() {
         Map<String, String> map = new HashMap<>();
         map.put("prefix", "&8[&bFlavor&3HuHoBot&8] &r");
-        map.put("language-version", "4");
+        map.put("language-version", "5");
         map.put("no-permission", "&c你没有权限执行此操作");
         map.put("player-only", "&c此命令只能由游戏内玩家执行");
         map.put("unknown-command", "&c未知子命令，使用 &e/flavorhuhobot help &c查看帮助");
@@ -272,6 +345,15 @@ public final class Messages {
         map.put("help-help-command", "/fh help");
         map.put("help-help-description", "查看帮助");
         map.put("tool-denied", "&c工具调用被拒绝：{reason}");
+        map.put("version-current", "服务器正在使用 Flavor-HuHoBot-Discord-Bridge {version} 版本");
+        map.put("version-latest", "最新版本: {version}");
+        map.put("version-latest-disabled", "最新版本: 未启用更新检查");
+        map.put("version-latest-unknown", "最新版本: 获取失败");
+        map.put("version-website", "官网: https://huhobot.mcfwq.top");
+        map.put("version-github", "GitHub: https://github.com/dydaozhu/Flavor-HuHoBot-Discord-Bridge");
+        map.put("version-modrinth", "Modrinth: https://modrinth.com/plugin/flavor-huhobot-discord-bridge");
+        map.put("version-developer", "开发者: dydaozhu");
+        map.put("update-available", "发现新版本: {latest}（当前 {current}）");
         map.put("command.agent.description", "AI 管理助手");
         map.put("command.agent.run", "执行一个 AI 任务");
         map.put("command.agent.task", "任务描述");
@@ -298,6 +380,7 @@ public final class Messages {
         map.put("command.console.command", "命令（不含前导 /）");
         map.put("command.help.description", "查看帮助");
         map.put("command.reload.description", "重载所有文件并重连机器人（管理员）");
+        map.put("command.version.description", "查看插件版本与相关链接");
         return Map.copyOf(map);
     }
 }

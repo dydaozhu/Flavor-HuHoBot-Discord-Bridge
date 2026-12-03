@@ -44,14 +44,14 @@ class ConfigUpgraderTest {
         String rewritten;
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertTrue(stream != null);
-            rewritten = ConfigUpgrader.buildV9Config(stream, old);
+            rewritten = ConfigUpgrader.buildV10Config(stream, old);
         }
 
         YamlConfiguration result = new YamlConfiguration();
         result.options().parseComments(true);
         result.load(new StringReader(rewritten));
 
-        assertEquals(9, result.getInt("config-version"));
+        assertEquals(10, result.getInt("config-version"));
         assertEquals("My Server", result.getString("server.name"));
         assertEquals("guild-1", result.getString("discord.server-id"));
         assertEquals("channel-game", result.getString("bridge.channels.game-to-discord"));
@@ -83,7 +83,7 @@ class ConfigUpgraderTest {
         String rewritten;
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertTrue(stream != null);
-            rewritten = ConfigUpgrader.buildV9Config(stream, old);
+            rewritten = ConfigUpgrader.buildV10Config(stream, old);
         }
 
         int token = rewritten.indexOf("\n  token:");
